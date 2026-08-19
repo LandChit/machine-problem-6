@@ -1,0 +1,226 @@
+<!doctype html>
+<html>
+  <head>
+    <title>Item Management System</title>
+  </head>
+  <body>
+    <h1>Item Management System</h1>
+
+    <input type="hidden" id="editIndex" value="-1" />
+
+    <label>Item Name:</label>
+    <input type="text" id="itemName" />
+    <br /><br />
+
+    <label>Quantity:</label>
+    <input type="number" id="itemQuantity" />
+    <br /><br />
+
+    <label>Price:</label>
+    <input type="number" id="itemPrice" />
+    <br /><br />
+
+    <input type="button" onclick="saveItem()" value="Add Item" id="addBtn" />
+    <input
+      type="button"
+      onclick="cancelUpdate()"
+      value="Cancel Update"
+      id="cancelBtn"
+      hidden="true"
+    />
+
+    <p id="message"></p>
+
+    <hr />
+
+    <h2>Item Records</h2>
+
+    <table border="1" cellpadding="10">
+      <thead>
+        <tr>
+          <th>CTR</th>
+          <th>Item Name</th>
+          <th>Quantity</th>
+          <th>Price</th>
+          <th>Total Price</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="itemBody"></tbody>
+    </table>
+
+    <script>
+      // Array used as temporary storage
+      let items = [];
+
+      // Start counter from 10001
+      let counter = 10001;
+
+      // CREATE and UPDATE
+      function saveItem() {
+        let name = document.getElementById("itemName").value;
+        let quantity = parseInt(document.getElementById("itemQuantity").value);
+        let price = parseInt(document.getElementById("itemPrice").value);
+        let editIndex = parseInt(document.getElementById("editIndex").value);
+
+        // VALIDATION
+        if (name == "") {
+          document.getElementById("message").innerHTML =
+            "Please enter an item name.";
+          return;
+        }
+
+        // If not greater than 0
+        if (!(quantity > 0)) {
+          document.getElementById("message").innerHTML =
+            "Quantity must be greater than zero.";
+          return;
+        }
+
+        if (!(price > 0)) {
+          document.getElementById("message").innerHTML =
+            "Price must be greater than zero.";
+          return;
+        }
+
+        if (editIndex == -1) {
+          // CREATE
+          let newItem = {
+            ctr: counter,
+            name: name,
+            quantity: quantity,
+            price: price,
+          };
+
+          items[items.length] = newItem;
+
+          document.getElementById("message").innerHTML =
+            "Record " + counter + " was added successfully.";
+
+          counter = counter + 1;
+        } else {
+          // UPDATE
+          items[editIndex].name = name;
+          items[editIndex].quantity = quantity;
+          items[editIndex].price = price;
+
+          document.getElementById("message").innerHTML =
+            "Record " + items[editIndex].ctr + " was updated successfully.";
+        }
+
+        clearForm();
+        displayItems();
+      }
+
+      // READ
+      function displayItems() {
+        let body = document.getElementById("itemBody");
+        body.innerHTML = "";
+
+        let grandTotal = 0;
+
+        for (let index = 0; index < items.length; index++) {
+          // Total Price for the row = quantity * price
+          let totalPrice = items[index].quantity * items[index].price;
+          grandTotal += totalPrice;
+
+          body.innerHTML +=
+            "<tr>" +
+            "<td>" +
+            items[index].ctr +
+            "</td>" +
+            "<td>" +
+            items[index].name +
+            "</td>" +
+            "<td>" +
+            items[index].quantity +
+            "</td>" +
+            "<td>" +
+            items[index].price +
+            "</td>" +
+            "<td>" +
+            totalPrice +
+            "</td>" +
+            "<td>" +
+            "<input type='button' onclick='editItem(" +
+            index +
+            ")' value='Update'> " +
+            "<input type='button' onclick='deleteItem(" +
+            index +
+            ")' value='Delete'>" +
+            "</td>" +
+            "</tr>";
+        }
+
+        // Grand Total
+        let tempText =
+          "<tr>" +
+          "<td colspan='4' align='center'><b>Grand Total</b></td>" +
+          "<td align='center'>" +
+          "<b>" +
+          grandTotal +
+          "</b>" +
+          "</td>" +
+          "<td></td>" +
+          "</tr>";
+
+        body.innerHTML += tempText;
+      }
+
+      function editItem(index) {
+        document.getElementById("itemName").value = items[index].name;
+        document.getElementById("itemQuantity").value = items[index].quantity;
+        document.getElementById("itemPrice").value = items[index].price;
+        document.getElementById("editIndex").value = index;
+
+        // Change the button into "Save Update" and show "Cancel Update"
+        document.getElementById("addBtn").value = "Save Update";
+        document.getElementById("cancelBtn").hidden = false;
+
+        document.getElementById("message").innerHTML =
+          "You are updating record " + items[index].ctr + ".";
+      }
+
+      // Leave UPDATE mode without saving
+      function cancelUpdate() {
+        clearForm();
+        document.getElementById("message").innerHTML = "Update was cancelled.";
+      }
+
+      // DELETE
+      function deleteItem(index) {
+        let deletedCtr = items[index].ctr;
+
+        /*
+        Move every item after the selected index
+        one position to the left.
+        */
+        for (let position = index; position < items.length - 1; position++) {
+          items[position] = items[position + 1];
+        }
+
+        // Reduce the array length to remove the last duplicate item
+        items.length = items.length - 1;
+
+        clearForm();
+        displayItems();
+
+        document.getElementById("message").innerHTML =
+          "Record " + deletedCtr + " was deleted successfully.";
+      }
+
+      // Clear the input fields and return to ADD mode
+      function clearForm() {
+        document.getElementById("itemName").value = "";
+        document.getElementById("itemQuantity").value = "";
+        document.getElementById("itemPrice").value = "";
+        document.getElementById("editIndex").value = "-1";
+        document.getElementById("addBtn").value = "Add Item";
+        document.getElementById("cancelBtn").hidden = true;
+      }
+
+      // Initially display the empty table
+      displayItems();
+    </script>
+  </body>
+</html>
